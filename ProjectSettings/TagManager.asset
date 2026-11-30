@@ -6,6 +6,7 @@ TagManager:
   tags:
   - interactible
   - triggered
+  - floor
   layers:
   - Default
   - TransparentFX

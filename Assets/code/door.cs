@@ -10,6 +10,7 @@ public class door : MonoBehaviour, ITriggered
     void Awake()
     {
         animator_comp = GetComponent<Animator>();
+        animator_comp.SetBool("is_open",false);
     }
 
     public void on_triggered(bool trigger_state)
@@ -19,14 +20,13 @@ public class door : MonoBehaviour, ITriggered
 
     public void Update()
     {
-        Debug.Log(state);
         if(state == true)
         {
-            animator_comp.SetBool("is_open",true);
+            animator_comp.SetBool("is_open",false);
         }
         else
         {
-            animator_comp.SetBool("is_open",false);
+            animator_comp.SetBool("is_open",true);
         }
     }
 }

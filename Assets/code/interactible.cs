@@ -22,7 +22,6 @@ public class interactible : MonoBehaviour
 
     public void interaction(bool control)
     {
-        Debug.Log("interaction running");
         
         if(switch_control == control)
         {
