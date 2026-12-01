@@ -46,7 +46,7 @@ public class player_control : MonoBehaviour
 
         //interaction variables
         Camera player_camera = GetComponentInChildren<Camera>();
-        Physics.SphereCast(player_body.transform.position + new Vector3(0,0,check_distance),check_radius,Vector3.forward,out RaycastHit hit,check_radius);
+        Physics.SphereCast(transform.rotation * player_body.transform.position + new Vector3(0,0,check_distance),check_radius,Vector3.forward,out RaycastHit hit,check_radius);
         
         
         if(hit.collider != null)
@@ -132,7 +132,7 @@ public class player_control : MonoBehaviour
         Rigidbody player_body;
         player_body = GetComponent<Rigidbody>();
         Gizmos.color = Color.green;
-        Gizmos.DrawSphere(player_body.transform.position + new Vector3(0,0,check_distance),check_radius);
+        Gizmos.DrawSphere(transform.rotation * player_body.transform.position + new Vector3(0,0,check_distance),check_radius);
     }
 
 
