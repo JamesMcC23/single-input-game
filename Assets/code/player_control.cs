@@ -8,7 +8,7 @@ using Unity.VisualScripting;
 
 public class player_control : MonoBehaviour
 {
-    [SerializeField] private Image cursor_image;
+    [SerializeField] private GameObject cursor_image;
     
     private Vector2 mouse_position;
     private Vector2 current_mouse_position;
@@ -16,26 +16,27 @@ public class player_control : MonoBehaviour
     bool enumerator_switch;
     [SerializeField] float rotate_speed;
     [SerializeField] float move_speed;
-    [SerializeField] Texture2D cursor_sprites;
+    [SerializeField] private Sprite[] cursor_sprites;
     private Rigidbody player_body;
     private Vector3 start_point;
     private bool can_move = true;
     [SerializeField] float check_distance;
     [SerializeField] float check_radius = 0.5f;
+    [SerializeField] float velocity_cap = 10;
 
 
 
     
     void Awake()
     {
+        //Cursor.visable = false;
         enumerator_switch = true;
-        cursor_sprites = Resources.Load<Texture2D>("Assets/assets/directional arrows.png");
         player_body = GetComponent<Rigidbody>();
         start_point = player_body.transform.position;
     }
 
 
-    void Update()
+    void FixedUpdate()
     {
         //movement variables
         mouse_position = Mouse.current.position.ReadValue();
@@ -46,9 +47,9 @@ public class player_control : MonoBehaviour
 
         //interaction variables
         Camera player_camera = GetComponentInChildren<Camera>();
-        Physics.SphereCast(player_body.transform.position + new Vector3(0,0,check_distance),check_radius,Vector3.forward,out RaycastHit hit,check_radius);
+        Physics.SphereCast(player_body.transform.position,check_radius,Vector3.forward,out RaycastHit hit,check_radius);
         
-        
+        /*
         if(hit.collider != null)
         {
             if(!hit.collider.gameObject.CompareTag("floor"))
@@ -64,6 +65,7 @@ public class player_control : MonoBehaviour
         {
             can_move = true;
         }
+        */
         
         
         // movement scripting 
@@ -76,31 +78,39 @@ public class player_control : MonoBehaviour
                 //left hand side
                 
                 y_difference = current_mouse_position.y - mouse_position.y;
+                cursor_image.GetComponent<Image>().sprite = cursor_sprites[1];
                 
                 if(y_difference > 0)
                 {
                     if(can_move)
                     {
-                        transform.Translate(new Vector3(0,0,move_speed * (y_difference/(Screen.height / 2))));
-                }
+                        //transform.Translate(new Vector3(0,0,move_speed * (y_difference/(Screen.height / 2))));
+                        //transform.position = Vector3.MoveTowards(transform.position,transform.position + (transform.rotation * Vector3.forward * move_speed * (y_difference/(Screen.height / 2))),10000);
+                        player_body.AddForce(Vector3.ClampMagnitude(transform.rotation * Vector3.forward * move_speed * (y_difference/(Screen.height / 2)),velocity_cap));
                     }
+                }
                    
        
             }
             else if(mouse_position.x >= (Screen.width / 2))
             {
                 //right hand side
-                // cursor_image.sprite = Resources.Load("Assets/assets/directional arrows.png");
+                cursor_image.GetComponent<Image>().sprite = cursor_sprites[0];
                 x_difference = current_mouse_position.x - mouse_position.x;
                 this.transform.localEulerAngles += new Vector3(0,rotate_speed * (x_difference/(Screen.width / 2)),0);
 
             }
             else
             {
-                //cursor_image.sprite = ;
+                
             }
+            
 
             Debug.Log(can_move);
+        }
+        else
+        {
+            cursor_image.GetComponent<Image>().sprite = cursor_sprites[2];
         }
 
         if(enumerator_switch == true)
@@ -110,9 +120,7 @@ public class player_control : MonoBehaviour
         }
 
         //interaction scripting
-        
-
-
+    
     }
 
     IEnumerator mouse_position_per_frames()
@@ -122,20 +130,11 @@ public class player_control : MonoBehaviour
         enumerator_switch = true;
     }
 
-    void OnTriggerStay(Collider other)
+    void OnDrawGizmos()
     {
-        if(!other.gameObject.CompareTag("floor"))
-        {
-            if(other.collision.normal )
-            can_move = false;
-        }
-        else
-        {
-            can_move = true;
-        }
+        Rigidbody player_rb;
+        player_rb = GetComponent<Rigidbody>();
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireSphere(player_rb.transform.position,check_radius);
     }
-
-
-
-
 }
