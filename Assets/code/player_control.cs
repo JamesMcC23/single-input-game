@@ -46,7 +46,7 @@ public class player_control : MonoBehaviour
 
         //interaction variables
         Camera player_camera = GetComponentInChildren<Camera>();
-        Physics.SphereCast(transform.rotation * player_body.transform.position + new Vector3(0,0,check_distance),check_radius,Vector3.forward,out RaycastHit hit,check_radius);
+        Physics.SphereCast(player_body.transform.position + new Vector3(0,0,check_distance),check_radius,Vector3.forward,out RaycastHit hit,check_radius);
         
         
         if(hit.collider != null)
@@ -76,12 +76,7 @@ public class player_control : MonoBehaviour
                 //left hand side
                 
                 y_difference = current_mouse_position.y - mouse_position.y;
-                /*Physics.SphereCastAll(player_body.transform.position + new Vector3(0,0,check_distance),wall_check_radius,Vector3.forward,wall_check_radius,out RaycastHit hit);
-                if(!hit.collider.gameObject.CompareTag("floor"))
-                {
-                    
-                }
-                */
+                
                 if(y_difference > 0)
                 {
                     if(can_move)
@@ -127,13 +122,19 @@ public class player_control : MonoBehaviour
         enumerator_switch = true;
     }
 
-    void OnDrawGizmos()
+    void OnTriggerStay(Collider other)
     {
-        Rigidbody player_body;
-        player_body = GetComponent<Rigidbody>();
-        Gizmos.color = Color.green;
-        Gizmos.DrawSphere(transform.rotation * player_body.transform.position + new Vector3(0,0,check_distance),check_radius);
+        if(!other.gameObject.CompareTag("floor"))
+        {
+            if(other.collision.normal )
+            can_move = false;
+        }
+        else
+        {
+            can_move = true;
+        }
     }
+
 
 
 
